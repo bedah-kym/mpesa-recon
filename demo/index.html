@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mpesa-recon live demo</title>
+<meta name="description" content="Match M-Pesa payments to the people who owe you money. Runs in your browser; your files are never uploaded.">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <h1>mpesa-recon <span class="tag">live demo</span></h1>
+  <p class="lede">Give it an M-Pesa statement and a list of who owes what. It tells you which payment belongs to whom,
+    which ones a person should check, and which receipts appear twice.</p>
+  <p class="privacy"><strong>Your files stay on this device.</strong> The real <code>mpesa-recon</code> Python library
+    runs inside your browser. Nothing you choose here is uploaded.</p>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-labelledby="try-h">
+    <h2 id="try-h">Try it</h2>
+    <div class="choices">
+      <div class="choice">
+        <h3>Use the sample</h3>
+        <p>A made-up school: 9 students, 16 statement lines. Invented names, impossible phone numbers.</p>
+        <button id="run-sample" class="primary" disabled>Run the sample</button>
+        <p class="small">See the files: <a href="sample/statement.csv" download>statement.csv</a> ·
+          <a href="sample/expected.csv" download>expected.csv</a></p>
+      </div>
+      <form class="choice" id="upload-form">
+        <h3>Use your own files</h3>
+        <label>M-Pesa statement (CSV)
+          <input type="file" id="statement-file" accept=".csv,text/csv" required>
+        </label>
+        <label><span>Who owes what (CSV with a <code>ref</code> or <code>admission</code> column)</span>
+          <input type="file" id="expected-file" accept=".csv,text/csv" required>
+        </label>
+        <label>Typos to tolerate in a reference
+          <select id="max-edit">
+            <option value="0">0, exact only</option>
+            <option value="1" selected>1 (default)</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+        <button type="submit" id="run-upload" disabled>Reconcile my files</button>
+        <p class="small">PDF statements: convert to CSV first. Column names are matched loosely; see the
+          <a href="https://github.com/bedah-kym/mpesa-recon#input-files">input formats</a>.</p>
+      </form>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">Loading Python in your browser…</p>
+  </section>
+
+  <div id="results" hidden>
+    <section class="tiles" aria-label="Summary">
+      <a class="tile ok" href="#matched-h"><span class="n" id="n-matched"></span><span class="l">matched</span><span class="kes" id="t-matched"></span></a>
+      <a class="tile warn" href="#review-h"><span class="n" id="n-review"></span><span class="l">need review</span><span class="kes" id="t-review"></span></a>
+      <a class="tile dup" href="#dup-h"><span class="n" id="n-dup"></span><span class="l">duplicates ignored</span><span class="kes">counted once</span></a>
+      <div class="tile muted"><span class="n" id="n-skipped"></span><span class="l">lines skipped</span><span class="kes">money out, failed, blank</span></div>
+    </section>
+
+    <section class="card">
+      <h2 id="review-h">Needs review</h2>
+      <p class="help"><span class="badge warn">probable</span> a near-miss with a suggested match: confirm it.
+        <span class="badge bad">unmatched</span> nothing fits, or several things fit equally. The library never guesses silently.</p>
+      <div class="scroll"><table id="review-table">
+        <thead><tr><th>Receipt</th><th class="num">KES</th><th>Typed ref</th><th>Payer</th><th>Status</th><th>Suggestion</th><th>Why</th></tr></thead>
+        <tbody></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2 id="matched-h">Matched</h2>
+      <div class="scroll"><table id="matched-table">
+        <thead><tr><th>Receipt</th><th>Date</th><th class="num">KES</th><th>Typed ref</th><th>Payer</th><th>Matched to</th><th>Why</th></tr></thead>
+        <tbody></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2 id="dup-h">Duplicates</h2>
+      <p class="help">The same receipt number appeared more than once. It was counted once.</p>
+      <div class="scroll"><table id="dup-table">
+        <thead><tr><th>Receipt</th><th class="num">KES</th><th>Typed ref</th><th>Payer</th></tr></thead>
+        <tbody></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2 id="bal-h">Balances</h2>
+      <p class="help">Only matched payments count as paid. Probable ones wait in <em>pending review</em> until confirmed.</p>
+      <div class="scroll"><table id="bal-table">
+        <thead><tr><th>Ref</th><th>Name</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Remaining</th><th class="num">Pending review</th><th>State</th></tr></thead>
+        <tbody></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Download</h2>
+      <p class="help">The same files the command line writes.</p>
+      <div id="downloads" class="downloads"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap small">
+  <p><a href="https://github.com/bedah-kym/mpesa-recon">mpesa-recon on GitHub</a> · MIT licence ·
+    Not affiliated with Safaricom. M-Pesa is a trademark of its owners.</p>
+</footer>
+</body>
+</html>
