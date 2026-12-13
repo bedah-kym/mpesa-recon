@@ -10,6 +10,21 @@ Plain statement converters already exist. This library does the step after
 conversion: matching payments to people when the account number is missing,
 mistyped or vague.
 
+## Try it in your browser
+
+`demo/` is a static page that runs this library in the browser with
+[Pyodide](https://pyodide.org). A visitor can run a synthetic sample or choose
+their own CSV files, which never leave their device. To run it locally:
+
+```bash
+python -m http.server 8000      # from the repo root
+# open http://localhost:8000/demo/
+```
+
+It needs no server code, so any static host works. On GitHub Pages: Settings →
+Pages → deploy from branch `main`, folder `/ (root)`; the demo is then at
+`/demo/`. The empty `.nojekyll` file keeps `__init__.py` from being dropped.
+
 ## Install
 
 ```bash
